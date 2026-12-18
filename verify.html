@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Verifying your number</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: Roboto, "Segoe UI", Helvetica, Arial, sans-serif;
+    background: #1b1b1b;
+    display: flex; justify-content: center; align-items: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .phone {
+    position: relative;
+    width: 100%; max-width: 400px;
+    height: 100%; max-height: 820px;
+    background: #fff;
+    overflow: hidden;
+  }
+  @media (min-width: 500px) { .phone { border-radius: 28px; } }
+
+  .screen { padding: 34px 28px 0; text-align: center; color: #111b21; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 18px; }
+  .msg { font-size: 13px; line-height: 1.55; color: #54656f; }
+  .msg b { color: #111b21; font-weight: 600; }
+  .msg a { color: #027eb5; font-weight: 600; text-decoration: none; }
+
+  .code {
+    display: inline-flex; gap: 28px; justify-content: center;
+    margin: 34px auto 0; padding: 0 4px 10px;
+    border-bottom: 2px solid #8696a0;
+    font-size: 22px; letter-spacing: 6px; color: #8696a0;
+  }
+  .resend {
+    display: inline-block; margin-top: 34px;
+    font-size: 13px; font-weight: 600; color: #008069;
+    background: none; border: none; cursor: pointer; font-family: inherit;
+  }
+
+  /* overlay + bottom sheet */
+  .overlay {
+    position: absolute; inset: 0;
+    background: rgba(0,0,0,.4);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+
+  .sheet {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    background: #fff;
+    border-radius: 22px 22px 0 0;
+    padding: 10px 18px 20px;
+    transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .overlay.open .sheet { transform: translateY(0); }
+  .handle { width: 30px; height: 4px; border-radius: 2px; background: #d1d7db; margin: 0 auto 16px; }
+  .sheet h2 { text-align: center; font-size: 18px; font-weight: 500; color: #111b21; margin-bottom: 14px; }
+
+  .opt { display: flex; align-items: center; padding: 12px 0; opacity: .55; cursor: not-allowed; }
+  .opt svg { width: 20px; height: 20px; flex: none; margin: 0 18px 0 2px; color: #54656f; }
+  .opt .txt { flex: 1; }
+  .opt .t { font-size: 14px; color: #3b4a54; }
+  .opt .s { font-size: 11px; color: #667781; margin-top: 3px; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #aebac1; margin-right: 2px; }
+
+  .timer {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #f0f2f5; border-radius: 10px;
+    padding: 11px 14px; margin: 10px 0 12px;
+    font-size: 12px; color: #3b4a54;
+  }
+  .timer .clock { font-family: "Courier New", ui-monospace, monospace; font-weight: 700; font-size: 14px; color: #111b21; letter-spacing: 1px; }
+
+  .continue {
+    width: 100%; padding: 14px; border: none; border-radius: 24px;
+    background: #e9edef; color: #8696a0;
+    font-size: 14px; font-weight: 500; font-family: inherit;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="screen">
+    <h1>Verifying your number</h1>
+    <p class="msg">
+      Can't send a code to <b>+254 794 535768</b> because you've tried to register recently.
+      Wait before requesting a new code. <a href="#" onclick="return false">Wrong number?</a>
+    </p>
+    <div class="code"><span>– – –</span><span>– – –</span></div>
+    <br>
+    <button class="resend" id="resend">Didn't receive code?</button>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="sheet" id="sheet">
+      <div class="handle"></div>
+      <h2>Choose how to verify</h2>
+
+      <div class="opt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H8l-4 4V5z" stroke-linejoin="round"/><circle cx="9" cy="10.5" r=".6" fill="currentColor"/><circle cx="12" cy="10.5" r=".6" fill="currentColor"/><circle cx="15" cy="10.5" r=".6" fill="currentColor"/></svg>
+        <div class="txt"><div class="t">Receive new SMS</div><div class="s">Try again in <span class="hrs">61</span> hours</div></div>
+        <div class="radio"></div>
+      </div>
+
+      <div class="opt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l6 6 8-8"/><path d="M4 8v4M4 8h4"/></svg>
+        <div class="txt"><div class="t">Missed call</div><div class="s">Try again in <span class="hrs">61</span> hours</div></div>
+        <div class="radio"></div>
+      </div>
+
+      <div class="opt">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6.5 3.5l3 .5 1.2 3.8-2 1.5a12 12 0 0 0 6 6l1.5-2 3.8 1.2.5 3a2 2 0 0 1-2 2A17 17 0 0 1 4.5 5.5a2 2 0 0 1 2-2z"/></svg>
+        <div class="txt"><div class="t">Voice call</div><div class="s">Try again in <span class="hrs">61</span> hours</div></div>
+        <div class="radio"></div>
+      </div>
+
+      <div class="timer">
+        <span>All options available again in</span>
+        <span class="clock" id="clock">61:53:31</span>
+      </div>
+
+      <button class="continue" disabled>Continue</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Countdown to a fixed moment: 23 Dec 2026, 00:00 East Africa Time (UTC+3).
+  // Computed from the clock every tick, so reloads, closed tabs and
+  // background throttling never reset or drift it.
+  const END_TIME = new Date('2026-12-23T00:00:00+03:00').getTime();
+  const clock = document.getElementById('clock');
+  const hrs = document.querySelectorAll('.hrs');
+  const pad = n => String(n).padStart(2, '0');
+
+  function tick() {
+    const left = Math.max(0, Math.floor((END_TIME - Date.now()) / 1000));
+    const h = Math.floor(left / 3600), m = Math.floor(left % 3600 / 60), s = left % 60;
+    clock.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+    hrs.forEach(el => el.textContent = h);
+  }
+  tick();
+  setInterval(tick, 1000);
+  document.addEventListener('visibilitychange', tick);
+  window.addEventListener('focus', tick);
+
+  // Bottom sheet: open on "Didn't receive code?", close on click outside the sheet.
+  const overlay = document.getElementById('overlay');
+  const sheet = document.getElementById('sheet');
+  document.getElementById('resend').addEventListener('click', () => overlay.classList.add('open'));
+  overlay.addEventListener('click', e => { if (!sheet.contains(e.target)) overlay.classList.remove('open'); });
+</script>
+</body>
+</html>
