@@ -1,6 +1,6 @@
 {
-  "name": "Verify",
-  "short_name": "Verify",
+  "name": "Whatsapp Business",
+  "short_name": "Whatsapp Business",
   "description": "Verifying your number",
   "start_url": "./",
   "scope": "./",
